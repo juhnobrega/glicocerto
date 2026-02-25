@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLICO CERTO - Controle Diabetes Tipo 1</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #0066CC;
+            --color-secondary: #2E7D32;
+            --color-light-green: #E8F5E9;
+            --color-light-blue: #E3F2FD;
+            --color-text: #212121;
+            --color-text-light: #757575;
+            --color-border: #BDBDBD;
+            --color-error: #D32F2F;
+            --color-success: #388E3C;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: #F5F5F5;
+            color: var(--color-text);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            padding: 0 10px;
+            border-bottom: 2px solid var(--color-border);
+            overflow-x: auto;
+            background: white;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 15px;
+            border: none;
+            background: transparent;
+            color: var(--color-text-light);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--color-primary);
+            background: var(--color-light-blue);
+        }
+
+        .tab-btn.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .tab-content {
+            display: none;
+            flex: 1;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 102, 204, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--color-light-green);
+            color: var(--color-secondary);
+            border: 2px solid var(--color-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-secondary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .btn-danger {
+            background: var(--color-error);
+            color: white;
+            padding: 8px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .btn-danger:hover {
+            background: #B71C1C;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--color-text);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--color-light-green);
+            border-left: 4px solid var(--color-secondary);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .card.blue {
+            background: var(--color-light-blue);
+            border-left-color: var(--color-primary);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--color-text);
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            font-size: 13px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+        }
+
+        th {
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        tbody tr:hover {
+            background: var(--color-light-blue);
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        .food-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+
+        .food-info {
+            flex: 1;
+        }
+
+        .food-name {
+            font-weight: 600;
+            color: var(--color-text);
+            font-size: 14px;
+        }
+
+        .food-carbs {
+            font-size: 12px;
+            color: var(--color-text-light);
+        }
+
+        .food-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            color: var(--color-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--color-text-light);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            justify-content: flex-end;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #C8E6C9;
+            color: var(--color-success);
+            border: 1px solid var(--color-secondary);
+        }
+
+        .alert-error {
+            background: #FFCDD2;
+            color: var(--color-error);
+            border: 1px solid var(--color-error);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid var(--color-light-blue);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--color-text-light);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 640px) {
+            .header h1 {
+                font-size: 18px;
+            }
+            .logo {
+                width: 50px;
+                height: 50px;
+            }
+            .tab-btn {
+                min-width: 100px;
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+            .tab-content {
+                padding: 16px;
+            }
+            .btn {
+                width: 100%;
+            }
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/c6a5ab4c-97e3-4073-9312-2e8a767076a4" alt="GLICO CERTO Logo">
+                </div>
+                <h1>GLICO CERTO</h1>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="inicio">🏠 Início</button>
+            <button class="tab-btn" data-tab="config">⚙️ Configurações</button>
+            <button class="tab-btn" data-tab="relatorio">📊 Relatórios</button>
+        </div>
+
+        <div class="tab-content active" id="inicio">
+            <div id="alertBegin" class="alert"></div>
+
+            <div class="form-group">
+                <label>📅 Data</label>
+                <input type="date" id="dataAtual">
+            </div>
+
+            <div class="form-group">
+                <label>🍽️ Refeição</label>
+                <select id="selectRefeicao">
+                    <option value="">-- Selecione a refeição --</option>
+                    <option value="Café">☕ Café</option>
+                    <option value="Almoço">🍲 Almoço</option>
+                    <option value="Lanche">🍪 Lanche</option>
+                    <option value="Jantar">🍽️ Jantar</option>
+                    <option value="Jejum">⏱️ Jejum</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>🔍 Buscar Alimento</label>
+                <input type="text" id="buscaAlimento" placeholder="Digite para buscar (ex: frango, tapioca, banana)">
+                <div id="resultadosBusca" style="margin-top: 12px;"></div>
+            </div>
+
+            <div class="form-group">
+                <label>⚖️ Quantidade em Gramas</label>
+                <input type="number" id="gramasAlimento" placeholder="Ex: 150" step="1" min="0">
+            </div>
+
+            <button class="btn btn-primary" id="btnAdicionarAlimento" style="width: 100%; margin-bottom: 20px;">➕ Adicionar Alimento</button>
+
+            <div class="card blue">
+                <div class="card-title">🥗 Alimentos Selecionados</div>
+                <div id="listaAlimentosAtual"></div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="totalCarbs">0</div>
+                    <div class="stat-label">Carbos (g)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="totalProt">0</div>
+                    <div class="stat-label">Proteína (g)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="totalFibra">0</div>
+                    <div class="stat-label">Fibra (g)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="totalGord">0</div>
+                    <div class="stat-label">Gordura (g)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="totalCalorias">0</div>
+                    <div class="stat-label">Calorias (kcal)</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>🩸 Glicemia Atual (mg/dL)</label>
+                <input type="number" id="glicemiaAtual" placeholder="Ex: 150" step="1" min="0">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+                <button class="btn btn-primary" id="btnCalcularInsulin">📌 Calcular Insulina</button>
+                <button class="btn btn-secondary" id="btnSoGlicemia">💧 Só Glicemia</button>
+            </div>
+
+            <div class="modal" id="modalGlicemiaAvulsa">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Cálculo de Correção</h2>
+                        <button class="modal-close" onclick="closeModal('modalGlicemiaAvulsa')">×</button>
+                    </div>
+                    <div id="glicemiaAvulsaResultado"></div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="closeModal('modalGlicemiaAvulsa')">Cancelar</button>
+                        <button class="btn btn-primary" id="btnSalvarGlicemiaAvulsa">Salvar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal" id="modalInsulin">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Cálculo de Insulina</h2>
+                        <button class="modal-close" onclick="closeModal('modalInsulin')">×</button>
+                    </div>
+                    <div id="insulinResultado"></div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="closeModal('modalInsulin')">Cancelar</button>
+                        <button class="btn btn-primary" id="btnSalvarInsulin">Salvar Refeição</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📋 Histórico do Dia</div>
+                <div id="historicoDodia"></div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="config">
+            <div id="alertConfig" class="alert"></div>
+
+            <div class="card blue">
+                <div class="card-title">👤 Dados do Usuário</div>
+            </div>
+
+            <div class="form-group">
+                <label>Nome</label>
+                <input type="text" id="nomeUsuario" placeholder="Seu nome">
+            </div>
+
+            <div class="card blue">
+                <div class="card-title">💉 Cálculo de Insulina</div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>RIC (Relação Insulina-Carbs)</label>
+                    <input type="number" id="ric" placeholder="10" value="10" step="0.1" min="0.1">
+                    <small style="color: var(--color-text-light); margin-top: 4px; display: block;">1 UI / X gramas carbs</small>
+                </div>
+                <div class="form-group">
+                    <label>FSI (Fator Sensibilidade)</label>
+                    <input type="number" id="fsi" placeholder="40" value="40" step="0.1" min="0.1">
+                    <small style="color: var(--color-text-light); margin-top: 4px; display: block;">1 UI por X mg/dL acima</small>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Glicemia Alvo (mg/dL)</label>
+                <input type="number" id="glicemiaAlvo" placeholder="100" value="100" step="1" min="0">
+            </div>
+
+            <button class="btn btn-primary" id="btnSalvarConfig" style="width: 100%;">✓ Salvar Configurações</button>
+        </div>
+
+        <div class="tab-content" id="relatorio">
+            <div id="alertRelatorio" class="alert"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>📅 Data Inicial</label>
+                    <input type="date" id="dataInicial">
+                </div>
+                <div class="form-group">
+                    <label>📅 Data Final</label>
+                    <input type="date" id="dataFinal">
+                </div>
+            </div>
+
+            <button class="btn btn-secondary" id="btnGerarRelatorio" style="width: 100%; margin-bottom: 20px;">📄 Gerar Relatório TXT</button>
+
+            <div class="card blue" style="margin-bottom: 20px;">
+                <div class="card-title">📈 Estatísticas</div>
+                <div id="graficoStats"></div>
+            </div>
+
+            <div class="card blue">
+                <div class="card-title">📊 Resumo por Dia</div>
+            </div>
+
+            <div class="table-scroll">
+                <table id="tabelaCronograma">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Refeições</th>
+                            <th>Carbs (g)</th>
+                            <th>Calorias</th>
+                            <th>Glicemia Med</th>
+                            <th>Glicemia Min</th>
+                            <th>Glicemia Max</th>
+                            <th>Insulina (UI)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpoTabelaCronograma">
+                        <tr><td colspan="8" style="text-align: center; color: var(--color-text-light);">Sem dados</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="stats" style="margin-top: 20px;">
+                <div class="stat-box">
+                    <div class="stat-value" id="totalCarbsPeriodo">0</div>
+                    <div class="stat-label">Carbs Total (g)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="totalInsulinPeriodo">0</div>
+                    <div class="stat-label">Insulina Total (UI)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="mediaCarbsPeriodo">0</div>
+                    <div class="stat-label">Média Carbs/Dia</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="mediaGlicemiaPeriodo">0</div>
+                    <div class="stat-label">Média Glicemia</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const alimentosBanco = [
+            { id: 1, nome: 'Arroz branco', porcaoGramas: 100, carbos: 28, proteina: 2.7, fibra: 0.4, gordura: 0.3, calorias: 130 },
+            { id: 2, nome: 'Arroz integral', porcaoGramas: 100, carbos: 23, proteina: 3.9, fibra: 1.8, gordura: 1.2, calorias: 111 },
+            { id: 3, nome: 'Pão francês', porcaoGramas: 50, carbos: 29, proteina: 8, fibra: 1.5, gordura: 1.2, calorias: 150 },
+            { id: 4, nome: 'Banana prata', porcaoGramas: 90, carbos: 23, proteina: 1.1, fibra: 2.6, gordura: 0.3, calorias: 89 },
+            { id: 5, nome: 'Maçã', porcaoGramas: 180, carbos: 22, proteina: 0.3, fibra: 2.4, gordura: 0.2, calorias: 95 },
+            { id: 6, nome: 'Laranja', porcaoGramas: 130, carbos: 12, proteina: 0.9, fibra: 2.4, gordura: 0.2, calorias: 52 },
+            { id: 7, nome: 'Feijão cozido', porcaoGramas: 100, carbos: 14, proteina: 3.3, fibra: 3.2, gordura: 0.2, calorias: 76 },
+            { id: 8, nome: 'Frango grelhado', porcaoGramas: 100, carbos: 0, proteina: 31, fibra: 0, gordura: 3.6, calorias: 165 },
+            { id: 9, nome: 'Coxinha', porcaoGramas: 60, carbos: 20, proteina: 7.8, fibra: 0.5, gordura: 12.5, calorias: 220 },
+            { id: 10, nome: 'Tapioca', porcaoGramas: 40, carbos: 36, proteina: 0.3, fibra: 0.5, gordura: 0.1, calorias: 144 },
+            { id: 11, nome: 'Queijo branco', porcaoGramas: 50, carbos: 0.5, proteina: 15.2, fibra: 0, gordura: 8.2, calorias: 155 },
+            { id: 12, nome: 'Leite', porcaoGramas: 200, carbos: 10, proteina: 6.8, fibra: 0, gordura: 0.2, calorias: 68 },
+            { id: 13, nome: 'Pão de queijo', porcaoGramas: 50, carbos: 18, proteina: 7.8, fibra: 0.5, gordura: 10.2, calorias: 185 },
+            { id: 14, nome: 'Macarrão', porcaoGramas: 100, carbos: 25, proteina: 4.2, fibra: 0.9, gordura: 0.8, calorias: 131 },
+            { id: 15, nome: 'Batata doce', porcaoGramas: 100, carbos: 20, proteina: 1.6, fibra: 3, gordura: 0.1, calorias: 86 }
+        ];
+
+        let usuarioData = { nome: 'Usuário', ric: 10, fsi: 40, glicemiaAlvo: 100 };
+        let refeicoes = {};
+        let listaRefeicaoAtual = [];
+
+        function init() {
+            carregarDados();
+            setarDataAtual();
+            setupEventListeners();
+        }
+
+        function carregarDados() {
+            const dados = localStorage.getItem('glicoCertoData');
+            if (dados) {
+                const parsed = JSON.parse(dados);
+                usuarioData = { ...usuarioData, ...parsed.usuario };
+                refeicoes = parsed.refeicoes || {};
+            }
+            document.getElementById('nomeUsuario').value = usuarioData.nome;
+            document.getElementById('ric').value = usuarioData.ric;
+            document.getElementById('fsi').value = usuarioData.fsi;
+            document.getElementById('glicemiaAlvo').value = usuarioData.glicemiaAlvo;
+        }
+
+        function salvarDados() {
+            localStorage.setItem('glicoCertoData', JSON.stringify({ usuario: usuarioData, refeicoes: refeicoes }));
+        }
+
+        function setarDataAtual() {
+            const hoje = new Date();
+            const ano = hoje.getFullYear();
+            const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+            const dia = String(hoje.getDate()).padStart(2, '0');
+            document.getElementById('dataAtual').value = `${ano}-${mes}-${dia}`;
+            document.getElementById('dataAtual').dispatchEvent(new Event('change'));
+        }
+
+        function setupEventListeners() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    abrirAba(this.getAttribute('data-tab'));
+                });
+            });
+
+            document.getElementById('buscaAlimento').addEventListener('input', buscarAlimentos);
+            document.getElementById('dataAtual').addEventListener('change', carregarRefeicoes);
+            document.getElementById('btnAdicionarAlimento').addEventListener('click', adicionarAlimento);
+            document.getElementById('btnCalcularInsulin').addEventListener('click', calcularInsulin);
+            document.getElementById('btnSoGlicemia').addEventListener('click', salvarSoGlicemia);
+            document.getElementById('btnSalvarInsulin').addEventListener('click', salvarRefeicao);
+            document.getElementById('btnSalvarGlicemiaAvulsa').addEventListener('click', salvarGlicemiaAvulsaConfirmado);
+            document.getElementById('btnSalvarConfig').addEventListener('click', salvarConfig);
+            document.getElementById('btnGerarRelatorio').addEventListener('click', gerarRelatorioTxt);
+
+            const hoje = new Date();
+            const trinta = new Date(hoje.getTime() - 30 * 24 * 60 * 60 * 1000);
+            document.getElementById('dataInicial').value = formatarData(trinta);
+            document.getElementById('dataFinal').value = formatarData(hoje);
+
+            document.getElementById('dataInicial').addEventListener('change', atualizarCronograma);
+            document.getElementById('dataFinal').addEventListener('change', atualizarCronograma);
+
+            atualizarCronograma();
+        }
+
+        function abrirAba(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            if (tabName === 'relatorio') atualizarCronograma();
+        }
+
+        function buscarAlimentos() {
+            const termo = document.getElementById('buscaAlimento').value.toLowerCase();
+            const resultado = document.getElementById('resultadosBusca');
+            resultado.innerHTML = '';
+
+            if (termo.length < 1) return;
+
+            const alimentos = alimentosBanco.filter(a => a.nome.toLowerCase().includes(termo)).slice(0, 10);
+
+            if (alimentos.length === 0) {
+                resultado.innerHTML = '<p style="color: var(--color-text-light);">Nenhum encontrado</p>';
+                return;
+            }
+
+            alimentos.forEach(alimento => {
+                const div = document.createElement('div');
+                div.className = 'food-item';
+                div.innerHTML = `
+                    <div class="food-info">
+                        <div class="food-name">${alimento.nome}</div>
+                        <div class="food-carbs">${alimento.carbos}g carbs • ${alimento.calorias}kcal</div>
+                    </div>
+                    <button class="btn btn-small btn-primary" onclick="selecionarAlimento(${alimento.id})">+</button>
+                `;
+                resultado.appendChild(div);
+            });
+        }
+
+        function selecionarAlimento(id) {
+            const alimento = alimentosBanco.find(a => a.id === id);
+            document.getElementById('buscaAlimento').value = '';
+            document.getElementById('resultadosBusca').innerHTML = '';
+            document.getElementById('gramasAlimento').focus();
+            window.alimentoSelecionado = alimento;
+        }
+
+        function adicionarAlimento() {
+            const refeicao = document.getElementById('selectRefeicao').value;
+            if (!refeicao) { mostrarAlerta('alertBegin', 'Selecione uma refeição', 'error'); return; }
+            if (!window.alimentoSelecionado) { mostrarAlerta('alertBegin', 'Selecione um alimento', 'error'); return; }
+
+            const gramas = parseFloat(document.getElementById('gramasAlimento').value) || 0;
+            if (gramas <= 0) { mostrarAlerta('alertBegin', 'Informe gramas', 'error'); return; }
+
+            const alimento = window.alimentoSelecionado;
+            const mult = gramas / alimento.porcaoGramas;
+
+            listaRefeicaoAtual.push({
+                id: Math.random(),
+                alimentoId: alimento.id,
+                nome: alimento.nome,
+                carbos: alimento.carbos * mult,
+                proteina: alimento.proteina * mult,
+                fibra: alimento.fibra * mult,
+                gordura: alimento.gordura * mult,
+                calorias: alimento.calorias * mult,
+                gramas: gramas
+            });
+
+            document.getElementById('gramasAlimento').value = '';
+            atualizarListaAlimentos();
+            window.alimentoSelecionado = null;
+        }
+
+        function removerAlimento(id) {
+            listaRefeicaoAtual = listaRefeicaoAtual.filter(a => a.id !== id);
+            atualizarListaAlimentos();
+        }
+
+        function atualizarListaAlimentos() {
+            const lista = document.getElementById('listaAlimentosAtual');
+            lista.innerHTML = '';
+
+            if (listaRefeicaoAtual.length === 0) {
+                lista.innerHTML = '<p style="color: var(--color-text-light);">Nenhum alimento</p>';
+                atualizarMacros();
+                return;
+            }
+
+            listaRefeicaoAtual.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'food-item';
+                div.innerHTML = `
+                    <div class="food-info">
+                        <div class="food-name">${item.nome}</div>
+                        <div class="food-carbs">${item.carbos.toFixed(1)}g carbs • ${item.calorias.toFixed(0)}kcal</div>
+                    </div>
+                    <div class="food-actions">
+                        <button class="btn btn-small btn-danger" onclick="removerAlimento(${item.id})">🗑️</button>
+                    </div>
+                `;
+                lista.appendChild(div);
+            });
+
+            atualizarMacros();
+        }
+
+        function atualizarMacros() {
+            const totalCarbs = listaRefeicaoAtual.reduce((sum, item) => sum + item.carbos, 0);
+            const totalProt = listaRefeicaoAtual.reduce((sum, item) => sum + item.proteina, 0);
+            const totalFibra = listaRefeicaoAtual.reduce((sum, item) => sum + item.fibra, 0);
+            const totalGord = listaRefeicaoAtual.reduce((sum, item) => sum + item.gordura, 0);
+            const totalCalorias = listaRefeicaoAtual.reduce((sum, item) => sum + item.calorias, 0);
+
+            document.getElementById('totalCarbs').textContent = totalCarbs.toFixed(0);
+            document.getElementById('totalProt').textContent = totalProt.toFixed(0);
+            document.getElementById('totalFibra').textContent = totalFibra.toFixed(0);
+            document.getElementById('totalGord').textContent = totalGord.toFixed(0);
+            document.getElementById('totalCalorias').textContent = totalCalorias.toFixed(0);
+        }
+
+        function calcularInsulin() {
+            const refeicao = document.getElementById('selectRefeicao').value;
+            if (!refeicao) { mostrarAlerta('alertBegin', 'Selecione refeição', 'error'); return; }
+
+            const glicemia = parseFloat(document.getElementById('glicemiaAtual').value) || 0;
+            const totalCarbs = listaRefeicaoAtual.reduce((sum, item) => sum + item.carbos, 0);
+
+            if (totalCarbs === 0 && glicemia === 0) { mostrarAlerta('alertBegin', 'Adicione alimentos ou glicemia', 'error'); return; }
+
+            const insulinCarbs = totalCarbs / usuarioData.ric;
+            const insulinCorrecao = Math.max(0, (glicemia - usuarioData.glicemiaAlvo) / usuarioData.fsi);
+            const totalInsulin = insulinCarbs + insulinCorrecao;
+
+            let doseArredondada = totalInsulin < 1.5 ? 1 : Math.round(totalInsulin);
+
+            const resultado = document.getElementById('insulinResultado');
+            resultado.innerHTML = `
+                <div class="card blue">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr><td style="padding: 8px; border-bottom: 1px solid var(--color-border);">Carboidratos</td><td style="padding: 8px; border-bottom: 1px solid var(--color-border); text-align: right; font-weight: 600;">${totalCarbs.toFixed(1)}g</td></tr>
+                        <tr><td style="padding: 8px; border-bottom: 1px solid var(--color-border);">Insulina por Carbs</td><td style="padding: 8px; border-bottom: 1px solid var(--color-border); text-align: right; font-weight: 600;">${insulinCarbs.toFixed(2)} UI</td></tr>
+                        <tr><td style="padding: 8px; border-bottom: 1px solid var(--color-border);">Glicemia</td><td style="padding: 8px; border-bottom: 1px solid var(--color-border); text-align: right; font-weight: 600;">${glicemia.toFixed(0)} mg/dL</td></tr>
+                        <tr><td style="padding: 8px; border-bottom: 1px solid var(--color-border);">Insulina Correção</td><td style="padding: 8px; border-bottom: 1px solid var(--color-border); text-align: right; font-weight: 600;">${insulinCorrecao.toFixed(2)} UI</td></tr>
+                        <tr style="background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%); color: white;"><td style="padding: 12px; font-weight: 700;">DOSE TOTAL</td><td style="padding: 12px; text-align: right; font-weight: 700; font-size: 20px;">${doseArredondada} UI</td></tr>
+                    </table>
+                </div>
+            `;
+
+            window.insulinCalcSalvar = {
+                refeicao: refeicao,
+                totalCarbs: totalCarbs,
+                glicemia: glicemia,
+                insulinCarbs: insulinCarbs,
+                insulinCorrecao: insulinCorrecao,
+                doseArredondada: doseArredondada,
+                alimentos: JSON.parse(JSON.stringify(listaRefeicaoAtual))
+            };
+
+            abrirModal('modalInsulin');
+        }
+
+        function salvarRefeicao() {
+            if (!window.insulinCalcSalvar) return;
+
+            const data = document.getElementById('dataAtual').value;
+            const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            if (!refeicoes[data]) refeicoes[data] = [];
+
+            const totalCaloriasRefeicao = window.insulinCalcSalvar.alimentos.reduce((sum, item) => sum + item.calorias, 0);
+            refeicoes[data].push({
+                id: Math.random(),
+                hora: hora,
+                refeicao: window.insulinCalcSalvar.refeicao,
+                carbos: window.insulinCalcSalvar.totalCarbs,
+                glicemia: window.insulinCalcSalvar.glicemia,
+                insulina: window.insulinCalcSalvar.doseArredondada,
+                calorias: totalCaloriasRefeicao,
+                alimentos: window.insulinCalcSalvar.alimentos
+            });
+
+            salvarDados();
+            closeModal('modalInsulin');
+            listaRefeicaoAtual = [];
+            atualizarListaAlimentos();
+            document.getElementById('glicemiaAtual').value = '';
+            document.getElementById('selectRefeicao').value = '';
+            mostrarAlerta('alertBegin', '✓ Refeição salva!', 'success');
+            carregarRefeicoes();
+        }
+
+        function salvarSoGlicemia() {
+            const glicemia = parseFloat(document.getElementById('glicemiaAtual').value);
+            if (!glicemia || glicemia <= 0) { mostrarAlerta('alertBegin', 'Informe glicemia', 'error'); return; }
+
+            const insulinCorrecao = Math.max(0, (glicemia - usuarioData.glicemiaAlvo) / usuarioData.fsi);
+            let doseArredondada = insulinCorrecao < 1.5 ? (insulinCorrecao > 0 ? 1 : 0) : Math.round(insulinCorrecao);
+
+            const resultado = document.getElementById('glicemiaAvulsaResultado');
+            resultado.innerHTML = `
+                <div class="card blue">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr><td style="padding: 8px; border-bottom: 1px solid var(--color-border);">Glicemia</td><td style="padding: 8px; border-bottom: 1px solid var(--color-border); text-align: right; font-weight: 600;">${glicemia.toFixed(0)} mg/dL</td></tr>
+                        <tr><td style="padding: 8px; border-bottom: 1px solid var(--color-border);">Alvo</td><td style="padding: 8px; border-bottom: 1px solid var(--color-border); text-align: right; font-weight: 600;">${usuarioData.glicemiaAlvo.toFixed(0)} mg/dL</td></tr>
+                        <tr><td style="padding: 8px; border-bottom: 1px solid var(--color-border);">Diferença</td><td style="padding: 8px; border-bottom: 1px solid var(--color-border); text-align: right; font-weight: 600;">${(glicemia - usuarioData.glicemiaAlvo).toFixed(0)} mg/dL</td></tr>
+                        <tr style="background: var(--color-light-green);"><td style="padding: 12px; font-weight: 700; color: var(--color-secondary);">DOSE</td><td style="padding: 12px; text-align: right; font-weight: 700; color: var(--color-secondary); font-size: 20px;">${doseArredondada} UI</td></tr>
+                    </table>
+                </div>
+            `;
+
+            window.glicemiaAvulsaSalvar = { glicemia: glicemia, insulina: doseArredondada };
+            abrirModal('modalGlicemiaAvulsa');
+        }
+
+        function salvarGlicemiaAvulsaConfirmado() {
+            if (!window.glicemiaAvulsaSalvar) return;
+
+            const data = document.getElementById('dataAtual').value;
+            const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            if (!refeicoes[data]) refeicoes[data] = [];
+
+            refeicoes[data].push({
+                id: Math.random(),
+                hora: hora,
+                refeicao: 'Glicemia Avulsa',
+                carbos: 0,
+                glicemia: window.glicemiaAvulsaSalvar.glicemia,
+                insulina: window.glicemiaAvulsaSalvar.insulina,
+                calorias: 0,
+                alimentos: []
+            });
+
+            salvarDados();
+            closeModal('modalGlicemiaAvulsa');
+            document.getElementById('glicemiaAtual').value = '';
+            mostrarAlerta('alertBegin', '✓ Glicemia registrada!', 'success');
+            carregarRefeicoes();
+        }
+
+        function carregarRefeicoes() {
+            const data = document.getElementById('dataAtual').value;
+            const hist = document.getElementById('historicoDodia');
+            hist.innerHTML = '';
+
+            if (!refeicoes[data] || refeicoes[data].length === 0) {
+                hist.innerHTML = '<p style="color: var(--color-text-light);">Nenhuma refeição hoje</p>';
+                return;
+            }
+
+            const tabela = document.createElement('table');
+            tabela.innerHTML = '<thead><tr><th>Hora</th><th>Refeição</th><th>Carbs</th><th>Glicemia</th><th>Insulina</th></tr></thead><tbody></tbody>';
+
+            const tbody = tabela.querySelector('tbody');
+            refeicoes[data].forEach(ref => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${ref.hora}</td><td>${ref.refeicao}</td><td>${ref.carbos.toFixed(0)}g</td><td>${ref.glicemia.toFixed(0)} mg/dL</td><td>${ref.insulina} UI</td>`;
+                tbody.appendChild(tr);
+            });
+
+            hist.appendChild(tabela);
+        }
+
+        function salvarConfig() {
+            usuarioData.nome = document.getElementById('nomeUsuario').value || 'Usuário';
+            usuarioData.ric = parseFloat(document.getElementById('ric').value) || 10;
+            usuarioData.fsi = parseFloat(document.getElementById('fsi').value) || 40;
+            usuarioData.glicemiaAlvo = parseFloat(document.getElementById('glicemiaAlvo').value) || 100;
+
+            salvarDados();
+            mostrarAlerta('alertConfig', '✓ Configurações salvas!', 'success');
+        }
+
+        function atualizarCronograma() {
+            const dataIni = document.getElementById('dataInicial').value;
+            const dataFim = document.getElementById('dataFinal').value;
+
+            const tbody = document.getElementById('corpoTabelaCronograma');
+            tbody.innerHTML = '';
+
+            let totalCarbsGeral = 0;
+            let totalInsulinGeral = 0;
+            let totalCaloriasGeral = 0;
+            let glicemiasTotal = [];
+            const dadosPorDia = {};
+
+            const iniDate = new Date(dataIni + 'T00:00:00');
+            const fimDate = new Date(dataFim + 'T23:59:59');
+
+            for (const data in refeicoes) {
+                const [ano, mes, dia] = data.split('-');
+                const dateObj = new Date(ano, mes - 1, dia);
+
+                if (dateObj >= iniDate && dateObj <= fimDate) {
+                    let carbsDia = 0, insulinaDia = 0, caloriasDia = 0;
+                    let glicemiasDia = [];
+
+                    refeicoes[data].forEach(ref => {
+                        carbsDia += ref.carbos;
+                        insulinaDia += ref.insulina;
+                        caloriasDia += ref.calorias || 0;
+                        if (ref.glicemia > 0) {
+                            glicemiasDia.push(ref.glicemia);
+                            glicemiasTotal.push(ref.glicemia);
+                        }
+                        totalCarbsGeral += ref.carbos;
+                        totalInsulinGeral += ref.insulina;
+                        totalCaloriasGeral += ref.calorias || 0;
+                    });
+
+                    dadosPorDia[data] = {
+                        refeicoes: refeicoes[data].length,
+                        carbos: carbsDia,
+                        calorias: caloriasDia,
+                        glicemiaMedia: glicemiasDia.length > 0 ? glicemiasDia.reduce((a, b) => a + b) / glicemiasDia.length : 0,
+                        glicemiaMin: glicemiasDia.length > 0 ? Math.min(...glicemiasDia) : 0,
+                        glicemiaMax: glicemiasDia.length > 0 ? Math.max(...glicemiasDia) : 0,
+                        insulina: insulinaDia
+                    };
+                }
+            }
+
+            const diasComDados = Object.keys(dadosPorDia).sort();
+
+            if (diasComDados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--color-text-light);">Sem dados</td></tr>';
+            } else {
+                diasComDados.forEach(data => {
+                    const dia = dadosPorDia[data];
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td><strong>${data}</strong></td><td>${dia.refeicoes}</td><td>${dia.carbos.toFixed(0)}</td><td>${dia.calorias.toFixed(0)}</td><td>${dia.glicemiaMedia.toFixed(0)}</td><td>${dia.glicemiaMin.toFixed(0)}</td><td>${dia.glicemiaMax.toFixed(0)}</td><td>${dia.insulina}</td>`;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            const diasCount = diasComDados.length || 1;
+            const mediaCarbsGeral = totalCarbsGeral / diasCount;
+            const glicemiaMedia = glicemiasTotal.length > 0 ? glicemiasTotal.reduce((a, b) => a + b) / glicemiasTotal.length : 0;
+            let minGlic = glicemiasTotal.length > 0 ? Math.min(...glicemiasTotal) : 0;
+            let maxGlic = glicemiasTotal.length > 0 ? Math.max(...glicemiasTotal) : 0;
+
+            document.getElementById('totalCarbsPeriodo').textContent = totalCarbsGeral.toFixed(0);
+            document.getElementById('totalInsulinPeriodo').textContent = totalInsulinGeral.toFixed(0);
+            document.getElementById('mediaCarbsPeriodo').textContent = mediaCarbsGeral.toFixed(0);
+            document.getElementById('mediaGlicemiaPeriodo').textContent = glicemiaMedia.toFixed(0);
+
+            const statsDiv = document.getElementById('graficoStats');
+            statsDiv.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 12px;">
+                    <div style="background: var(--color-light-green); padding: 12px; border-radius: 6px; text-align: center;">
+                        <div style="font-size: 18px; font-weight: 700; color: var(--color-secondary);">${minGlic.toFixed(0)}</div>
+                        <div style="font-size: 11px; color: var(--color-text-light);">MÍNIMA</div>
+                    </div>
+                    <div style="background: var(--color-light-blue); padding: 12px; border-radius: 6px; text-align: center;">
+                        <div style="font-size: 18px; font-weight: 700; color: var(--color-primary);">${glicemiaMedia.toFixed(0)}</div>
+                        <div style="font-size: 11px; color: var(--color-text-light);">MÉDIA</div>
+                    </div>
+                    <div style="background: #FFEBEE; padding: 12px; border-radius: 6px; text-align: center;">
+                        <div style="font-size: 18px; font-weight: 700; color: var(--color-error);">${maxGlic.toFixed(0)}</div>
+                        <div style="font-size: 11px; color: var(--color-text-light);">MÁXIMA</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function gerarRelatorioTxt() {
+            const dataIni = document.getElementById('dataInicial').value;
+            const dataFim = document.getElementById('dataFinal').value;
+
+            let relatorio = `═══════════════════════════════════════════════════════════════════════════════════════\nGLICO CERTO - RELATÓRIO - ${usuarioData.nome.toUpperCase()}\n═══════════════════════════════════════════════════════════════════════════════════════\n\nPeriodo: ${dataIni.split('-').reverse().join('/')} a ${dataFim.split('-').reverse().join('/')}\nRIC: ${usuarioData.ric} | FSI: ${usuarioData.fsi} | Alvo: ${usuarioData.glicemiaAlvo}mg/dL\n\n─────────────────────────────────────────────────────────────────────────────────────────\nDATA       | REFEIÇOES | CARBS | CALORIAS | GLICEMIA MED | GLICEMIA MIN | GLICEMIA MAX | INSULINA\n─────────────────────────────────────────────────────────────────────────────────────────\n`;
+
+            let totalCarbs = 0;
+            let totalInsulin = 0;
+            let glicemiasTotal = [];
+            const iniDate = new Date(dataIni + 'T00:00:00');
+            const fimDate = new Date(dataFim + 'T23:59:59');
+            const dadosPorDia = {};
+
+            for (const data in refeicoes) {
+                const [ano, mes, dia] = data.split('-');
+                const dateObj = new Date(ano, mes - 1, dia);
+
+                if (dateObj >= iniDate && dateObj <= fimDate) {
+                    if (!dadosPorDia[data]) dadosPorDia[data] = { carbsDia: 0, caloriasDia: 0, insulinaDia: 0, glicemiasDia: [] };
+
+                    refeicoes[data].forEach(ref => {
+                        dadosPorDia[data].carbsDia += ref.carbos;
+                        dadosPorDia[data].caloriasDia += ref.calorias || 0;
+                        dadosPorDia[data].insulinaDia += ref.insulina;
+                        if (ref.glicemia > 0) {
+                            dadosPorDia[data].glicemiasDia.push(ref.glicemia);
+                            glicemiasTotal.push(ref.glicemia);
+                        }
+                        totalCarbs += ref.carbos;
+                        totalInsulin += ref.insulina;
+                    });
+                }
+            }
+
+            const diasComDados = Object.keys(dadosPorDia).sort();
+            diasComDados.forEach(data => {
+                const vals = dadosPorDia[data];
+                const dataFormatada = data.split('-').reverse().join('/');
+                const glicMedia = vals.glicemiasDia.length > 0 ? vals.glicemiasDia.reduce((a, b) => a + b) / vals.glicemiasDia.length : 0;
+                const glicMin = vals.glicemiasDia.length > 0 ? Math.min(...vals.glicemiasDia) : 0;
+                const glicMax = vals.glicemiasDia.length > 0 ? Math.max(...vals.glicemiasDia) : 0;
+                relatorio += `${dataFormatada} | ${String(refeicoes[data].length).padStart(9)} | ${String(vals.carbsDia.toFixed(0)).padStart(5)}g | ${String(vals.caloriasDia.toFixed(0)).padStart(8)} | ${String(glicMedia.toFixed(0)).padStart(12)} | ${String(glicMin.toFixed(0)).padStart(12)} | ${String(glicMax.toFixed(0)).padStart(12)} | ${String(vals.insulinaDia).padStart(8)}\n`;
+            });
+
+            const diasCount = diasComDados.length || 1;
+            const mediaCarbs = totalCarbs / diasCount;
+            const mediaGlic = glicemiasTotal.length > 0 ? glicemiasTotal.reduce((a, b) => a + b) / glicemiasTotal.length : 0;
+
+            relatorio += `\n─────────────────────────────────────────────────────────────────────────────────────────\nRESUMO: Dias=${diasCount} | Carbs Total=${totalCarbs.toFixed(0)}g | Insulina Total=${totalInsulin}UI | Média Glicemia=${mediaGlic.toFixed(0)}mg/dL | Média Carbs=${mediaCarbs.toFixed(0)}g/dia\n═══════════════════════════════════════════════════════════════════════════════════════\nGerado: ${new Date().toLocaleString('pt-BR')}`;
+
+            const blob = new Blob([relatorio], { type: 'text/plain;charset=utf-8' });
+            saveAs(blob, `relatorio_glico_${dataIni}_${dataFim}.txt`);
+            mostrarAlerta('alertRelatorio', '✓ Relatório gerado!', 'success');
+        }
+
+        function formatarData(date) {
+            const ano = date.getFullYear();
+            const mes = String(date.getMonth() + 1).padStart(2, '0');
+            const dia = String(date.getDate()).padStart(2, '0');
+            return `${ano}-${mes}-${dia}`;
+        }
+
+        function abrirModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function mostrarAlerta(elementId, mensagem, tipo) {
+            const alert = document.getElementById(elementId);
+            alert.textContent = mensagem;
+            alert.className = `alert show alert-${tipo}`;
+            setTimeout(() => alert.classList.remove('show'), 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
